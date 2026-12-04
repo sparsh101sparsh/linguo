@@ -1,0 +1,17 @@
+button, input, select, textarea { font: inherit; color: inherit; }
+button, .button { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: .37rem .64rem; cursor: pointer; text-decoration: none; color: var(--text); }
+button:hover, .button:hover { background: var(--raised); }
+button:disabled { cursor: default; opacity: .58; }
+.primary, button.primary:hover { background: var(--accent); color: var(--inverse); border-color: var(--accent); }
+form { margin: .75rem 0 1.2rem; }
+label { display: grid; gap: .25rem; min-width: 0; }
+input, select, textarea { background: var(--panel); border: 1px solid var(--line); border-radius: 3px; min-width: 0; width: 100%; padding: .37rem .5rem; }
+form > label { margin-bottom: .7rem; max-width: 34rem; }
+form .row { margin-top: .7rem; }
+textarea { resize: vertical; }
+table { border-collapse: collapse; width: 100%; }
+td, th { padding: .46rem .6rem; border-bottom: 1px solid var(--line); text-align: left; overflow-wrap: anywhere; }
+th { font-weight: 650; background: var(--panel); }
+.table-wrap { overflow: auto; margin: .8rem 0; }
+#notice, .empty { border-left: 2px solid var(--accent); background: var(--panel); padding: .6rem .8rem; }
+code, .ipa { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
