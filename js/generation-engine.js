@@ -1,5 +1,6 @@
-import { drift, replaceVocabulary, semanticIndex } from "./semantic-drift.js";
+import { borrowWord, daughterThreshold, divergence, latestSnapshots } from "./dialect-engine.js";
 import { nucleiOf } from "./phonology.js";
+import { drift, replaceVocabulary, semanticIndex } from "./semantic-drift.js";
 import { evolveSounds } from "./sound-change.js";
 import { random } from "./utilities.js";
 
@@ -12,27 +13,51 @@ export function wordSnapshotCount(project) {
 }
 
 export function advance(project, count) {
-  const current = project.snapshots.at(-1);
-  if (!Number.isInteger(count) || count < 1 || current.generation + count > maxGenerations ||
-      wordSnapshotCount(project) + count * project.config.size > maxWordSnapshots) {
+  if (!Number.isInteger(count) || count < 1 || currentGeneration(project) + count > maxGenerations ||
+      wordSnapshotCount(project) + count * project.config.size * project.regions.length > maxWordSnapshots) {
     throw new Error("This batch exceeds the generation or vocabulary history limit.");
   }
   const snapshots = [...project.snapshots];
+  const origins = new Map(snapshots.map(snapshot => [snapshot.id,snapshot]));
+  let last = latestSnapshots(snapshots);
   const vowels = new Set(nucleiOf(project.config));
   const meanings = semanticIndex(project.semanticRules);
+  const settings = new Map(project.regions.map(region => [region.id,region]));
+  const {seed} = project.config;
+  const clamp = value => Math.min(1,value);
   for (let index = 0; index < count; index++) {
-    const previous = snapshots.at(-1);
-    const generation = previous.generation + 1;
+    const generation = snapshots.at(-1).generation + 1;
     const rules = project.rules.filter(rule => rule.start <= generation);
-    const events = [];
-    const id = "r1:" + generation;
-    const words = previous.words.map(word => {
-      const draw = phase => random(project.config.seed, phase, generation, word.id);
-      const spoken = evolveSounds(word, rules, vowels, draw("sound"), project.rates.sound, events);
-      const shifted = drift(spoken, meanings, project.rates.semantic, draw("meaning"), events);
-      return replaceVocabulary(shifted, project.config, project.rates.replacement, draw("coinage"), id, events);
+    const batch = project.regions.map(region => {
+      const previous = last.get(region.id);
+      const donor = last.get(region.contactWith);
+      const isolation = 0.75 + region.isolation * 0.5;
+      const sound = project.rates.sound * region.sound * isolation;
+      const semantic = clamp(project.rates.semantic * region.semantic * isolation);
+      const id = region.id + ":" + generation;
+      const events = [];
+      const words = previous.words.map((word,i) => {
+        const draw = phase => random(seed, phase, generation, region.id, word.id);
+        const spoken = evolveSounds(word, rules, vowels, draw("sound"), sound, events);
+        const shifted = drift(spoken, meanings, semantic, draw("meaning"), events);
+        const coined = replaceVocabulary(shifted, project.config, project.rates.replacement, draw("coinage"), id, events);
+        return borrowWord(coined, donor?.words[i], region, settings.get(region.contactWith), draw("borrow"), events);
+      });
+      return {id, regionId:region.id, generation, parentId:previous.id, daughter:previous.daughter, words, events};
     });
-    snapshots.push({id, regionId:"r1", generation, parentId:previous.id, words, events});
+    last = latestSnapshots(batch);
+    for (const snapshot of batch) {
+      const region = settings.get(snapshot.regionId);
+      if (!region.forkId || snapshot.daughter) continue;
+      const ancestor = origins.get(region.forkId);
+      const difference = divergence(snapshot,last.get(ancestor.regionId));
+      if (difference >= daughterThreshold) {
+        snapshot.daughter = true;
+        snapshot.events.push({kind:"Divergence", detail:region.name + " crossed the daughter-language threshold (" +
+          Math.round(difference * 100) + "% form or root difference from " + settings.get(ancestor.regionId).name + ")."});
+      }
+    }
+    snapshots.push(...batch);
   }
   return {...project, snapshots};
 }
