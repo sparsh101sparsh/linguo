@@ -1,7 +1,22 @@
+import { semanticEditor } from "./semantic-drift.js";
 import { advance, currentGeneration } from "./generation-engine.js";
 import { ruleEditor } from "./sound-change.js";
-import { action, choose, el, empty, field, link, table } from "./utilities.js";
+import { action, choose, el, empty, field, input, link, listen, number, submit, table, value } from "./utilities.js";
 import { pagedWords } from "./vocabulary.js";
+
+export const rateFields = [["sound","Sound change (%)"], ["semantic","Semantic drift (%)"],
+  ["replacement","Vocabulary replacement (%)"]];
+
+function ratesForm(ctx, project) {
+  return listen(ctx, el("form", {}, el("div", {class:"fields"}, rateFields.map(([key,label]) =>
+    field(label, input(key, Math.round(project.rates[key] * 100), {type:"number",min:0,max:100,required:true})))),
+    el("div", {class:"row"}, submit("Save rates"))), data => {
+      const rates = Object.fromEntries(rateFields.map(([key,label]) =>
+        [key, number(value(data,key), 0, 100, label) / 100]));
+      ctx.update({...project,rates});
+      ctx.notify("Simulation rates saved.");
+    });
+}
 
 export function simulationView(ctx, item) {
   const project = ctx.project;
@@ -23,7 +38,8 @@ export function simulationView(ctx, item) {
           location.hash = "simulation";
         }
       })),
-    ruleEditor(ctx, project),
+    el("h2", {}, "Change rates"), ratesForm(ctx, project),
+    ruleEditor(ctx, project), semanticEditor(ctx, project),
     el("h2", {}, "Generation " + snapshot.generation),
     field("View generation", choice), pagedWords(snapshot.words),
     snapshot.events.length ? table(["Word", "Change"], snapshot.events.slice(0,25).map(event =>
