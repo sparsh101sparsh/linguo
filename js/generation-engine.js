@@ -1,3 +1,4 @@
+import { drift, replaceVocabulary, semanticIndex } from "./semantic-drift.js";
 import { nucleiOf } from "./phonology.js";
 import { evolveSounds } from "./sound-change.js";
 import { random } from "./utilities.js";
@@ -18,14 +19,20 @@ export function advance(project, count) {
   }
   const snapshots = [...project.snapshots];
   const vowels = new Set(nucleiOf(project.config));
+  const meanings = semanticIndex(project.semanticRules);
   for (let index = 0; index < count; index++) {
     const previous = snapshots.at(-1);
     const generation = previous.generation + 1;
     const rules = project.rules.filter(rule => rule.start <= generation);
     const events = [];
-    const words = previous.words.map(word => evolveSounds(word, rules, vowels,
-      random(project.config.seed, "sound", generation, word.id), project.rates.sound, events));
-    snapshots.push({id: "r1:" + generation, regionId:"r1", generation, parentId:previous.id, words, events});
+    const id = "r1:" + generation;
+    const words = previous.words.map(word => {
+      const draw = phase => random(project.config.seed, phase, generation, word.id);
+      const spoken = evolveSounds(word, rules, vowels, draw("sound"), project.rates.sound, events);
+      const shifted = drift(spoken, meanings, project.rates.semantic, draw("meaning"), events);
+      return replaceVocabulary(shifted, project.config, project.rates.replacement, draw("coinage"), id, events);
+    });
+    snapshots.push({id, regionId:"r1", generation, parentId:previous.id, words, events});
   }
   return {...project, snapshots};
 }

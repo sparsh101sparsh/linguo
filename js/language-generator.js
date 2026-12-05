@@ -1,3 +1,4 @@
+import { defaultSemantics } from "./semantic-drift.js";
 import { phonology } from "./phonology.js";
 import { editWord, generateVocabulary, pagedWords } from "./vocabulary.js";
 import { choose, el, empty, field, input, link, listen, number, submit, value } from "./utilities.js";
@@ -24,7 +25,7 @@ export function configFrom(data) {
 
 export function makeProject(config, id = crypto.randomUUID(), createdAt = Date.now()) {
   const region = {id: "r1", name: config.name};
-  return {id, createdAt, config, rates:{sound:1}, rules:[], regions: [region],
+  return {id, createdAt, config, rates:{sound:1, semantic:0.15, replacement:0}, rules:[], semanticRules:defaultSemantics, regions: [region],
     snapshots: [{id: "r1:0", regionId: "r1", generation: 0, parentId: null,
       words: generateVocabulary(config), events: []}]};
 }
