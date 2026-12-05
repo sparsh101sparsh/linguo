@@ -1,3 +1,4 @@
+import { simulationView } from "./simulation.js";
 import { generatorView, makeProject } from "./language-generator.js";
 import { el, empty, link } from "./utilities.js";
 
@@ -5,7 +6,7 @@ const nav = document.querySelector("#nav");
 const main = document.querySelector("#view");
 const notice = document.querySelector("#notice");
 const projectLabel = document.querySelector("#project");
-const pages = [["overview","Overview"], ["generator","Language Generator"]];
+const pages = [["overview","Overview"], ["generator","Language Generator"], ["simulation","Simulation"]];
 let project = null;
 let busy = false;
 
@@ -33,9 +34,10 @@ const ctx = {
   },
   create(config) { ctx.update(makeProject(config)); },
   edit(word) {
-    const [root, ...later] = project.snapshots;
+    if (project.snapshots.length !== 1) throw new Error("Reset to the parent before editing its vocabulary.");
+    const [root] = project.snapshots;
     ctx.update({...project, snapshots: [{...root, words: root.words.map(entry =>
-      entry.id === word.id ? word : entry)}, ...later]});
+      entry.id === word.id ? word : entry)}]});
   },
 };
 
@@ -61,7 +63,8 @@ function draw() {
     return anchor;
   }));
   projectLabel.textContent = project?.config.name || "";
-  main.replaceChildren(page === "generator" ? generatorView(ctx, item) : overview());
+  main.replaceChildren(page === "generator" ? generatorView(ctx, item) :
+    page === "simulation" ? simulationView(ctx, item) : overview());
 }
 
 window.addEventListener("hashchange", () => { ctx.notify(); draw(); });
