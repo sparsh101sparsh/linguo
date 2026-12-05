@@ -24,7 +24,7 @@ export function configFrom(data) {
 
 export function makeProject(config, id = crypto.randomUUID(), createdAt = Date.now()) {
   const region = {id: "r1", name: config.name};
-  return {id, createdAt, config, regions: [region],
+  return {id, createdAt, config, rates:{sound:1}, rules:[], regions: [region],
     snapshots: [{id: "r1:0", regionId: "r1", generation: 0, parentId: null,
       words: generateVocabulary(config), events: []}]};
 }
@@ -55,9 +55,11 @@ export function generatorView(ctx, item) {
   const project = ctx.project;
   const root = project?.snapshots[0];
   const word = root?.words.find(entry => entry.id === item);
-  if (word) return el("section", {}, el("h1", {}, "Edit parent word"), editWord(ctx, project, word));
+  const editable = (project?.snapshots.length || 0) <= 1;
+  if (word && editable) return el("section", {}, el("h1", {}, "Edit parent word"), editWord(ctx, project, word));
   return el("section", {}, el("h1", {}, "Language Generator"),
     generatorForm(ctx), project ? el("div", {}, el("h2", {}, project.config.name + " · Generation 0"),
-      pagedWords(root.words, entry => link("Edit " + entry.id, "generator", entry.id))) :
+      !editable && el("p", {class:"muted"}, "Reset the simulation to edit the parent vocabulary."),
+      pagedWords(root.words, editable ? entry => link("Edit " + entry.id, "generator", entry.id) : null)) :
       empty("Generate a parent language to see its vocabulary."));
 }
