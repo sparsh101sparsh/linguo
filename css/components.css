@@ -15,3 +15,5 @@ th { font-weight: 650; background: var(--panel); }
 .table-wrap { overflow: auto; margin: .8rem 0; }
 #notice, .empty { border-left: 2px solid var(--accent); background: var(--panel); padding: .6rem .8rem; }
 code, .ipa { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+details { border-top: 1px solid var(--line); margin: .8rem 0; padding: .55rem 0; }
+summary { cursor: pointer; font-weight: 650; }
