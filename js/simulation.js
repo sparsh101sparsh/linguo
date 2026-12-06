@@ -1,3 +1,4 @@
+import { wordRef } from "./word-history.js";
 import { regionEditor, snapshotLabel } from "./dialect-engine.js";
 import { semanticEditor } from "./semantic-drift.js";
 import { advance, currentGeneration, maxWordSnapshots, wordSnapshotCount } from "./generation-engine.js";
@@ -43,7 +44,7 @@ export function simulationView(ctx, item) {
     ruleEditor(ctx, project), semanticEditor(ctx, project),
     regionEditor(ctx, project, wordSnapshotCount(project) + project.config.size <= maxWordSnapshots),
     el("h2", {}, "Generation " + snapshot.generation),
-    field("View generation", choice), pagedWords(snapshot.words),
+    field("View generation", choice), pagedWords(snapshot.words,word=>link("Trace "+word.id,"words",wordRef(snapshot.id,word.id))),
     snapshot.events.length ? table(["Word", "Change"], snapshot.events.slice(0,25).map(event =>
       [event.wordId || "—", event.detail])) : empty("This snapshot has no recorded changes."));
 }
