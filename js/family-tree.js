@@ -85,7 +85,8 @@ export function familyView(ctx, item) {
         ["Regional split",fork ? "Generation " + fork.generation + " from " + regionName(project,fork.regionId) : "Original region"],
       ]),
       el("div",{class:"row"},el("strong",{},"Direct descendants"), descendantLinks.length ? descendantLinks : el("span",{},"None yet")),
-      el("p",{},link("Open vocabulary for this snapshot","simulation",snapshot.id)));
+      el("div",{class:"row"},link("Open vocabulary for this snapshot","simulation",snapshot.id),
+        link("Compare snapshot","comparison",snapshot.id)));
   }
 
   function renderModel(snapshot) {
