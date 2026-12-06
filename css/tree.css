@@ -1,0 +1,9 @@
+.family-canvas { background: var(--panel); border: 1px solid var(--line); display: block; width: 100%; min-height: 17rem; touch-action: none; cursor: grab; }
+.family-canvas:active { cursor: grabbing; }
+.tree-controls { margin-top: .65rem; }
+.ancestry { stroke: var(--line); stroke-width: 2; fill: none; }
+.tree-node { cursor: pointer; }
+.tree-node rect { fill: var(--raised); stroke: var(--line); }
+.tree-node[aria-pressed="true"] rect, .tree-node:hover rect, .tree-node:focus rect { stroke: var(--accent); stroke-width: 2; }
+.tree-node text { fill: var(--text); font: 14px system-ui, sans-serif; pointer-events: none; }
+.tree-node .muted-text { fill: var(--muted); font-size: 12px; }
