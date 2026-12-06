@@ -1,3 +1,4 @@
+import { familyView } from "./family-tree.js";
 import { simulationView } from "./simulation.js";
 import { generatorView, makeProject } from "./language-generator.js";
 import { el, empty, link } from "./utilities.js";
@@ -6,7 +7,7 @@ const nav = document.querySelector("#nav");
 const main = document.querySelector("#view");
 const notice = document.querySelector("#notice");
 const projectLabel = document.querySelector("#project");
-const pages = [["overview","Overview"], ["generator","Language Generator"], ["simulation","Simulation"]];
+const pages = [["overview","Overview"], ["generator","Language Generator"], ["simulation","Simulation"], ["family","Family Tree"]];
 let project = null;
 let busy = false;
 
@@ -64,7 +65,8 @@ function draw() {
   }));
   projectLabel.textContent = project?.config.name || "";
   main.replaceChildren(page === "generator" ? generatorView(ctx, item) :
-    page === "simulation" ? simulationView(ctx, item) : overview());
+    page === "simulation" ? simulationView(ctx, item) :
+    page === "family" ? familyView(ctx, item) : overview());
 }
 
 window.addEventListener("hashchange", () => { ctx.notify(); draw(); });
