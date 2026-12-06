@@ -1,3 +1,4 @@
+import { regionProfile } from "./dialect-engine.js";
 import { defaultSemantics } from "./semantic-drift.js";
 import { phonology } from "./phonology.js";
 import { editWord, generateVocabulary, pagedWords } from "./vocabulary.js";
@@ -24,10 +25,10 @@ export function configFrom(data) {
 }
 
 export function makeProject(config, id = crypto.randomUUID(), createdAt = Date.now()) {
-  const region = {id: "r1", name: config.name};
+  const region = regionProfile("r1",config.name);
   return {id, createdAt, config, rates:{sound:1, semantic:0.15, replacement:0}, rules:[], semanticRules:defaultSemantics, regions: [region],
     snapshots: [{id: "r1:0", regionId: "r1", generation: 0, parentId: null,
-      words: generateVocabulary(config), events: []}]};
+      daughter:false, words: generateVocabulary(config), events: []}]};
 }
 
 function generatorForm(ctx) {
