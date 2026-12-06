@@ -1,3 +1,4 @@
+import { comparisonView } from "./language-comparison.js";
 import { historyView } from "./history-manager.js";
 import { wordsView } from "./word-history.js";
 import { familyView } from "./family-tree.js";
@@ -9,7 +10,7 @@ const nav = document.querySelector("#nav");
 const main = document.querySelector("#view");
 const notice = document.querySelector("#notice");
 const projectLabel = document.querySelector("#project");
-const pages = [["overview","Overview"], ["generator","Language Generator"], ["simulation","Simulation"], ["family","Family Tree"], ["words","Word Explorer"], ["history","History"]];
+const pages = [["overview","Overview"], ["generator","Language Generator"], ["simulation","Simulation"], ["family","Family Tree"], ["words","Word Explorer"], ["comparison","Language Comparison"], ["history","History"]];
 let project = null;
 let busy = false;
 
@@ -70,6 +71,7 @@ function draw() {
     page === "simulation" ? simulationView(ctx, item) :
     page === "family" ? familyView(ctx, item) :
     page === "words" ? wordsView(ctx,item) :
+    page === "comparison" ? comparisonView(ctx,item) :
     page === "history" ? historyView(ctx) : overview());
 }
 
