@@ -47,7 +47,7 @@ export function replaceVocabulary(word, config, probability, draw, snapshotId, e
   events.push({kind:"Coinage", wordId:word.id,
     detail: "A new coinage for “" + word.meaning + "” replaced " + pronunciation(word.syllables) +
       " with " + pronunciation(syllables) + "."});
-  return {...word, root:snapshotId + "/" + word.id, syllables};
+  return {...word, root:snapshotId + "/" + word.id + "/" + config.seed + "/" + formKey(syllables), syllables};
 }
 
 export function semanticRule(from, to, kind) {
