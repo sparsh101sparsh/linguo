@@ -21,3 +21,15 @@ p { margin: .45rem 0 .85rem; }
 small, .muted { color: var(--muted); }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page: #f6f5f1;
+  --panel: #fdfcf9;
+  --raised: #ebeee8;
+  --text: #242822;
+  --muted: #565c53;
+  --line: #c2c9be;
+  --accent: #386346;
+  --inverse: #f6fff8;
+}

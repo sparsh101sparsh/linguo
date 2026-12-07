@@ -6,6 +6,7 @@ import { random } from "./utilities.js";
 
 export const maxGenerations = 300;
 export const maxWordSnapshots = 360000;
+export const maxRecordedEvents = 240000;
 export const currentGeneration = project => project.snapshots.at(-1).generation;
 
 export function wordSnapshotCount(project) {
@@ -18,6 +19,7 @@ export function advance(project, count) {
     throw new Error("This batch exceeds the generation or vocabulary history limit.");
   }
   const snapshots = [...project.snapshots];
+  let eventCount = snapshots.reduce((total,snapshot)=>total+snapshot.events.length,0);
   const origins = new Map(snapshots.map(snapshot => [snapshot.id,snapshot]));
   let last = latestSnapshots(snapshots);
   const vowels = new Set(nucleiOf(project.config));
@@ -58,6 +60,8 @@ export function advance(project, count) {
           Math.round(difference * 100) + "% form or root difference from " + settings.get(ancestor.regionId).name + ")."});
       }
     }
+    eventCount += batch.reduce((total,snapshot)=>total+snapshot.events.length,0);
+    if (eventCount > maxRecordedEvents) throw new Error("This batch exceeds the recorded event limit. Try fewer generations or lower rates.");
     snapshots.push(...batch);
   }
   return {...project, snapshots};
