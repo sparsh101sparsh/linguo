@@ -1,3 +1,5 @@
+import { experimentsView } from "./experiment-engine.js";
+import { advance } from "./generation-engine.js";
 import { comparisonView } from "./language-comparison.js";
 import { historyView } from "./history-manager.js";
 import { wordsView } from "./word-history.js";
@@ -10,12 +12,28 @@ const nav = document.querySelector("#nav");
 const main = document.querySelector("#view");
 const notice = document.querySelector("#notice");
 const projectLabel = document.querySelector("#project");
-const pages = [["overview","Overview"], ["generator","Language Generator"], ["simulation","Simulation"], ["family","Family Tree"], ["words","Word Explorer"], ["comparison","Language Comparison"], ["history","History"]];
+const pages = [["overview","Overview"], ["generator","Language Generator"], ["simulation","Simulation"], ["family","Family Tree"], ["words","Word Explorer"], ["comparison","Language Comparison"], ["experiments","Experiments"], ["history","History"]];
 let project = null;
 let busy = false;
+let timer = null;
+let speed = 500;
+function startRun() {
+  timer = setInterval(() => ctx.run(() => {
+    try { ctx.update(advance(project,1)); }
+    catch (error) { ctx.stopRun(); draw(); throw error; }
+  }), speed);
+}
 
 const ctx = {
   get project() { return project; },
+  get running() { return timer !== null; },
+  get speed() { return speed; },
+  stopRun() { clearInterval(timer); timer=null; },
+  toggleRun() { if (ctx.running) ctx.stopRun(); else startRun(); draw(); },
+  changeSpeed(value) {
+    speed=value;
+    if (ctx.running) { ctx.stopRun(); startRun(); }
+  },
   notify(text = "") {
     notice.textContent = text;
     notice.hidden = !text;
@@ -72,8 +90,13 @@ function draw() {
     page === "family" ? familyView(ctx, item) :
     page === "words" ? wordsView(ctx,item) :
     page === "comparison" ? comparisonView(ctx,item) :
+    page === "experiments" ? experimentsView(ctx) :
     page === "history" ? historyView(ctx) : overview());
 }
 
-window.addEventListener("hashchange", () => { ctx.notify(); draw(); });
+window.addEventListener("hashchange", () => {
+  if (route()[0] !== "simulation") ctx.stopRun();
+  ctx.notify();
+  draw();
+});
 draw();
