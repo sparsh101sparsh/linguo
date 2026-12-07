@@ -46,9 +46,9 @@ function generatorForm(ctx) {
     field("Plural marker", choose("plural", ["suffix","prefix","particle"].map(item => [item,item]), defaults.plural))),
     el("p", {class:"muted"}, "Space-separate vowel, consonant and diphthong tokens. Separate cluster pairs with commas. Patterns CV, CVC, V, VC, CCV and CVCC are supported."),
     el("div", {class:"row"}, submit("Generate language"))),
-  data => {
-    if (ctx.project && !confirm("Replace the active simulation with a new parent language?")) return;
-    ctx.create(configFrom(data));
+  async data => {
+    if (ctx.project && !confirm("Create a new parent language and keep this project in Settings?")) return;
+    await ctx.create(configFrom(data));
     ctx.notify("Parent language generated.");
   });
 }
