@@ -1,3 +1,4 @@
+import { overviewView } from "./overview.js";
 import { settingsView, setTheme } from "./settings.js";
 import { activeId, catalog, loadProject, putProject, removeProject } from "./storage.js";
 import { experimentsView } from "./experiment-engine.js";
@@ -8,7 +9,7 @@ import { wordsView } from "./word-history.js";
 import { familyView } from "./family-tree.js";
 import { simulationView } from "./simulation.js";
 import { generatorView, makeProject } from "./language-generator.js";
-import { el, empty, link } from "./utilities.js";
+import { link } from "./utilities.js";
 
 const nav = document.querySelector("#nav");
 const main = document.querySelector("#view");
@@ -105,14 +106,6 @@ const ctx = {
   },
 };
 
-function overview() {
-  return el("section", {}, el("h1", {}, "Overview"),
-    el("p", {class:"muted"}, "Every language has a history. Build one."),
-    project ? el("p", {}, project.config.name + " · " + project.snapshots[0].words.length + " words") :
-      empty("Create a fictional parent language to start."),
-    link("Open Language Generator", "generator", null, "button"));
-}
-
 function route() {
   const [page, item] = location.hash.slice(1).split("/");
   try { return [page || "overview", item ? decodeURIComponent(item) : ""]; }
@@ -134,7 +127,7 @@ function draw() {
     page === "comparison" ? comparisonView(ctx,item) :
     page === "experiments" ? experimentsView(ctx) :
     page === "history" ? historyView(ctx) :
-    page === "settings" ? settingsView(ctx) : overview());
+    page === "settings" ? settingsView(ctx) : overviewView(ctx));
 }
 
 window.addEventListener("hashchange", () => {
