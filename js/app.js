@@ -1,3 +1,5 @@
+import { settingsView, setTheme } from "./settings.js";
+import { activeId, catalog, loadProject, putProject, removeProject } from "./storage.js";
 import { experimentsView } from "./experiment-engine.js";
 import { advance } from "./generation-engine.js";
 import { comparisonView } from "./language-comparison.js";
@@ -12,8 +14,26 @@ const nav = document.querySelector("#nav");
 const main = document.querySelector("#view");
 const notice = document.querySelector("#notice");
 const projectLabel = document.querySelector("#project");
-const pages = [["overview","Overview"], ["generator","Language Generator"], ["simulation","Simulation"], ["family","Family Tree"], ["words","Word Explorer"], ["comparison","Language Comparison"], ["experiments","Experiments"], ["history","History"]];
+const pages = [["overview","Overview"], ["generator","Language Generator"], ["simulation","Simulation"], ["family","Family Tree"], ["words","Word Explorer"], ["comparison","Language Comparison"], ["experiments","Experiments"], ["history","History"], ["settings","Settings"]];
 let project = null;
+let library = [];
+let queued = null;
+let writing = null;
+
+function flush() {
+  if (!writing) {
+    writing=(async()=>{
+      while (queued) {
+        const next=queued;
+        queued=null;
+        try { await putProject(next); }
+        catch (error) { if (!queued) queued=next; throw error; }
+      }
+    })().finally(()=>{writing=null;});
+  }
+  return writing;
+}
+
 let busy = false;
 let timer = null;
 let speed = 500;
@@ -26,6 +46,8 @@ function startRun() {
 
 const ctx = {
   get project() { return project; },
+  get library() { return library; },
+  flush,
   get running() { return timer !== null; },
   get speed() { return speed; },
   stopRun() { clearInterval(timer); timer=null; },
@@ -51,10 +73,30 @@ const ctx = {
     }
   },
   update(next) {
-    project = next;
+    project=next;
+    const row={id:next.id,name:next.config.name,generation:next.snapshots.at(-1).generation,updatedAt:Date.now()};
+    library=[row,...library.filter(item=>item.id!==next.id)];
+    queued=next;
+    flush().catch(error=>ctx.notify("Local save failed. " + error.message));
     draw();
   },
-  create(config) { ctx.update(makeProject(config)); },
+  async create(config) { await flush(); ctx.update(makeProject(config)); },
+  async importProject(next) { await flush(); ctx.update(next); await flush(); },
+  async openProject(id) {
+    await flush();
+    const next=await loadProject(id);
+    if (!next) throw new Error("That saved project is missing.");
+    ctx.update(next);
+    await flush();
+  },
+  async deleteProject(id) {
+    await flush();
+    const isActive=project?.id===id;
+    await removeProject(id,isActive);
+    if (isActive) project=null;
+    library=library.filter(item=>item.id!==id);
+    draw();
+  },
   edit(word) {
     if (project.snapshots.length !== 1) throw new Error("Reset to the parent before editing its vocabulary.");
     const [root] = project.snapshots;
@@ -91,7 +133,8 @@ function draw() {
     page === "words" ? wordsView(ctx,item) :
     page === "comparison" ? comparisonView(ctx,item) :
     page === "experiments" ? experimentsView(ctx) :
-    page === "history" ? historyView(ctx) : overview());
+    page === "history" ? historyView(ctx) :
+    page === "settings" ? settingsView(ctx) : overview());
 }
 
 window.addEventListener("hashchange", () => {
@@ -99,4 +142,10 @@ window.addEventListener("hashchange", () => {
   ctx.notify();
   draw();
 });
-draw();
+ctx.run(async()=>{
+  setTheme();
+  const [id,records]=await Promise.all([activeId(),catalog()]);
+  library=records.sort((a,b)=>b.updatedAt-a.updatedAt);
+  if (id) project=await loadProject(id) || null;
+  draw();
+}).finally(()=>{if (!main.firstChild) draw();});
