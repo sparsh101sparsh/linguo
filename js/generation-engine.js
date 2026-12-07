@@ -25,6 +25,7 @@ export function advance(project, count) {
   const settings = new Map(project.regions.map(region => [region.id,region]));
   const {seed} = project.config;
   const clamp = value => Math.min(1,value);
+  const intensity = project.rates.intensity;
   for (let index = 0; index < count; index++) {
     const generation = snapshots.at(-1).generation + 1;
     const rules = project.rules.filter(rule => rule.start <= generation);
@@ -32,15 +33,15 @@ export function advance(project, count) {
       const previous = last.get(region.id);
       const donor = last.get(region.contactWith);
       const isolation = 0.75 + region.isolation * 0.5;
-      const sound = project.rates.sound * region.sound * isolation;
-      const semantic = clamp(project.rates.semantic * region.semantic * isolation);
+      const sound = project.rates.sound * region.sound * isolation * intensity;
+      const semantic = clamp(project.rates.semantic * region.semantic * isolation * intensity);
       const id = region.id + ":" + generation;
       const events = [];
       const words = previous.words.map((word,i) => {
         const draw = phase => random(seed, phase, generation, region.id, word.id);
         const spoken = evolveSounds(word, rules, vowels, draw("sound"), sound, events);
         const shifted = drift(spoken, meanings, semantic, draw("meaning"), events);
-        const coined = replaceVocabulary(shifted, project.config, project.rates.replacement, draw("coinage"), id, events);
+        const coined = replaceVocabulary(shifted, project.config, clamp(project.rates.replacement * intensity), draw("coinage"), id, events);
         return borrowWord(coined, donor?.words[i], region, settings.get(region.contactWith), draw("borrow"), events);
       });
       return {id, regionId:region.id, generation, parentId:previous.id, daughter:previous.daughter, words, events};

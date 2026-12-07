@@ -26,7 +26,7 @@ export function configFrom(data) {
 
 export function makeProject(config, id = crypto.randomUUID(), createdAt = Date.now()) {
   const region = regionProfile("r1",config.name);
-  return {id, createdAt, config, rates:{sound:1, semantic:0.15, replacement:0}, rules:[], semanticRules:defaultSemantics, regions: [region],
+  return {id, createdAt, config, rates:{sound:1, semantic:0.15, replacement:0, intensity:1}, experiments:[], rules:[], semanticRules:defaultSemantics, regions: [region],
     snapshots: [{id: "r1:0", regionId: "r1", generation: 0, parentId: null,
       daughter:false, words: generateVocabulary(config), events: []}]};
 }
