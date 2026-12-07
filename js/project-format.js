@@ -2,7 +2,7 @@ import { maxRegions } from "./dialect-engine.js";
 import { maxExperiments } from "./experiment-engine.js";
 import { maxGenerations, maxRecordedEvents, maxWordSnapshots } from "./generation-engine.js";
 import { configFrom } from "./language-generator.js";
-import { nucleiOf } from "./phonology.js";
+import { editableForm, nucleiOf, readForm } from "./phonology.js";
 import { ruleFrom } from "./sound-change.js";
 import { semanticRule } from "./semantic-drift.js";
 
@@ -134,6 +134,15 @@ function regionList(raw) {
   });
 }
 
+function validateRoot(root,language) {
+  requireThat(root.id==="r1:0" && root.parentId===null && !root.daughter && !root.events.length,
+    "parent language");
+  for (const word of root.words) {
+    requireThat(word.root===word.id && word.meaning===word.original,"original vocabulary");
+    readForm(editableForm(word.syllables),language);
+  }
+}
+
 function history(raw,language,regions) {
   const rows=list(raw,Math.min(maxRegions*(maxGenerations+1),Math.floor(maxWordSnapshots/language.size)),"history");
   requireThat(rows.length,"history");
@@ -147,7 +156,8 @@ function history(raw,language,regions) {
     if (previous) {
       requireThat(node.parentId===previous.id && node.generation===previous.generation+1,"snapshot continuation");
     } else if (node.regionId==="r1") {
-      requireThat(byId.size===0 && node.generation===0 && node.parentId===null,"parent language");
+      requireThat(byId.size===0,"parent language order");
+      validateRoot(node,language);
     } else {
       requireThat(parent && node.parentId===region.forkId && parent.regionId!==node.regionId &&
         parent.generation===node.generation,"region ancestry");
@@ -178,7 +188,8 @@ function experiments(raw) {
       isolation:bounded(data.isolation,0,1,"experiment isolation"),contact:bounded(data.contact,0,1,"experiment contact"),
       rates:rates(data.rates)};
     const root=snapshot(source.root,language);
-    requireThat(root.id==="r1:0" && root.parentId===null && language.seed===spec.seed &&
+    validateRoot(root,language);
+    requireThat(language.seed===spec.seed &&
       language.size*spec.populations*(spec.generations+1)<=maxWordSnapshots,"experiment origin or size");
     const finals=list(run.finals,spec.populations,"experiment results").map(row=>snapshot(row,language));
     requireThat(finals.length===spec.populations && finals.every((row,i)=>

@@ -13,13 +13,17 @@ export function wordSnapshotCount(project) {
   return project.snapshots.reduce((total, snapshot) => total + snapshot.words.length, 0);
 }
 
+export function recordedEventCount(project) {
+  return project.snapshots.reduce((total,snapshot)=>total+snapshot.events.length,0);
+}
+
 export function advance(project, count) {
   if (!Number.isInteger(count) || count < 1 || currentGeneration(project) + count > maxGenerations ||
       wordSnapshotCount(project) + count * project.config.size * project.regions.length > maxWordSnapshots) {
     throw new Error("This batch exceeds the generation or vocabulary history limit.");
   }
   const snapshots = [...project.snapshots];
-  let eventCount = snapshots.reduce((total,snapshot)=>total+snapshot.events.length,0);
+  let eventCount = recordedEventCount(project);
   const origins = new Map(snapshots.map(snapshot => [snapshot.id,snapshot]));
   let last = latestSnapshots(snapshots);
   const vowels = new Set(nucleiOf(project.config));

@@ -17,3 +17,11 @@ th { font-weight: 650; background: var(--panel); }
 code, .ipa { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
 details { border-top: 1px solid var(--line); margin: .8rem 0; padding: .55rem 0; }
 summary { cursor: pointer; font-weight: 650; }
+.tree-inspector, section { min-width: 0; }
+td:first-child, td:last-child { min-width: 6rem; }
+.table-wrap .row { gap: .35rem .55rem; }
+#view p { overflow-wrap: anywhere; }
+@media (max-width: 470px) {
+  .table-wrap th, .table-wrap td { padding: .38rem .42rem; }
+  .button, button { max-width: 100%; }
+}
