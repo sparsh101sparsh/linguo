@@ -62,9 +62,12 @@ export function familyView(ctx, item) {
 
   function center() {
     const node = graph.nodes.find(item=>item.snapshot === selected);
-    camera.zoom = Math.max(.4,Math.min(1,715/graph.width,375/graph.height));
-    camera.x = 380 - node.x * camera.zoom;
-    camera.y = 205 - node.y * camera.zoom;
+    const fit = Math.min(1,715/graph.width,375/graph.height);
+    camera.zoom = Math.max(.35,fit);
+    const centerX = fit < .35 ? node.x : graph.width / 2;
+    const centerY = fit < .35 ? node.y : graph.height / 2;
+    camera.x = 380 - centerX * camera.zoom;
+    camera.y = 205 - centerY * camera.zoom;
     paintCamera();
   }
 

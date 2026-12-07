@@ -1,7 +1,7 @@
 import { wordRef } from "./word-history.js";
 import { regionEditor, snapshotLabel } from "./dialect-engine.js";
 import { semanticEditor } from "./semantic-drift.js";
-import { advance, currentGeneration, maxWordSnapshots, wordSnapshotCount } from "./generation-engine.js";
+import { advance, currentGeneration, maxRecordedEvents, maxWordSnapshots, recordedEventCount, wordSnapshotCount } from "./generation-engine.js";
 import { ruleEditor } from "./sound-change.js";
 import { action, choose, el, empty, field, input, link, listen, number, submit, table, value } from "./utilities.js";
 import { pagedWords } from "./vocabulary.js";
@@ -49,7 +49,8 @@ export function simulationView(ctx, item) {
     field("Simulation speed",speed),
     el("h2", {}, "Change rates"), ratesForm(ctx, project),
     ruleEditor(ctx, project), semanticEditor(ctx, project),
-    regionEditor(ctx, project, wordSnapshotCount(project) + project.config.size <= maxWordSnapshots),
+    regionEditor(ctx, project, wordSnapshotCount(project) + project.config.size <= maxWordSnapshots &&
+      recordedEventCount(project) < maxRecordedEvents),
     el("h2", {}, "Generation " + snapshot.generation),
     field("View generation", choice), pagedWords(snapshot.words,word=>link("Trace "+word.id,"words",wordRef(snapshot.id,word.id))),
     snapshot.events.length ? table(["Word", "Change"], snapshot.events.slice(0,25).map(event =>
